@@ -248,8 +248,10 @@ export const SelfServiceCard: React.FC<SelfServiceCardProps> = ({
       lower.includes('nano');
     if (
       !isLightweight &&
-      (lower.includes('carbon') ||
+      (lower.includes('neon') ||
+        lower.includes('carbon') ||
         lower.includes('argon') ||
+        lower.includes('orchestrator') ||
         lower.includes('pro') ||
         lower.includes('sonnet') ||
         lower.includes('opus') ||
@@ -700,7 +702,7 @@ export const SelfServiceCard: React.FC<SelfServiceCardProps> = ({
                     : '💡 Excellent model pacing! You are utilizing high-efficiency lightweight models to maximize your weekly token budget.'}
                 </Typography>
                 <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mt: 0.5 }}>
-                  Configure your Antigravity agent or editor rules to default to Gemini 3.5 Flash or Gemini 3.8 Flash for code search, file analysis, and unit test generation.
+                  Configure your Antigravity agent or editor rules to default to Gemini 4 Hydrogen or Gemini 3.8 Flash for code search, file analysis, and unit test generation.
                 </Typography>
               </Box>
             </Paper>
@@ -731,7 +733,7 @@ export const SelfServiceCard: React.FC<SelfServiceCardProps> = ({
                     ${frontierSpend.toFixed(2)}
                   </Typography>
                   <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-                    Gemini 4 Carbon / Argon, Gemini 3.1 Pro, Claude Opus / Sonnet
+                    Gemini 4 Neon / Carbon / Argon, Orchestrator, Gemini 3.1 Pro, Claude Opus / Sonnet
                   </Typography>
                 </Paper>
               </Grid>

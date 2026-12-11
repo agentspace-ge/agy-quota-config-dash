@@ -17,10 +17,13 @@ from app.db.models import DEFAULT_MODEL_PRICING, DEPRECATED_MODEL_KEYS, AppConfi
 def test_match_model_pricing():
     # Exact and pattern matching tests
     pricing = match_model_pricing("gemini-3-pro", DEFAULT_MODEL_PRICING)
-    assert pricing.display_name == "Gemini 3.1 Pro / 3.0 Pro"
+    assert pricing.display_name == "Gemini 3.1 Pro"
 
-    pricing_flash = match_model_pricing("models/gemini-3.6-flash-preview", DEFAULT_MODEL_PRICING)
-    assert pricing_flash.display_name == "Gemini 3.6 / 3.7 Flash"
+    pricing_flash_38 = match_model_pricing("models/gemini-3.8-flash", DEFAULT_MODEL_PRICING)
+    assert pricing_flash_38.display_name == "Gemini 3.8 Flash"
+
+    pricing_flash_37 = match_model_pricing("models/gemini-3.7-flash-preview", DEFAULT_MODEL_PRICING)
+    assert pricing_flash_37.display_name == "Gemini 3.7 Flash"
 
     pricing_fallback = match_model_pricing("unknown-custom-model", DEFAULT_MODEL_PRICING)
     assert pricing_fallback.display_name == "Default Model Fallback"
@@ -156,9 +159,26 @@ def test_match_gemini_4_argon_and_claude_models():
     pricing_opus_46 = match_model_pricing("claude-opus-4-6-thinking", DEFAULT_MODEL_PRICING)
     assert pricing_opus_46.display_name == "Anthropic Claude Opus 5.5 / 4.6"
 
-    # Literal dot escaping: '3x5' must NOT match '%3.5%flash%'
-    non_dot_match = match_model_pricing("gemini-3x5-flash", DEFAULT_MODEL_PRICING)
+    # Literal dot escaping: '3x8' must NOT match '%3.8%flash%'
+    non_dot_match = match_model_pricing("gemini-3x8-flash", DEFAULT_MODEL_PRICING)
     assert non_dot_match.display_name == "Default Model Fallback"
+
+    # Gemini 4 Neon (Low / Med / High / XHigh)
+    pricing_neon = match_model_pricing("gemini-4-neon", DEFAULT_MODEL_PRICING)
+    assert pricing_neon.display_name == "Gemini 4 Neon (Low / Med / High / XHigh)"
+    pricing_neon_endpoint = match_model_pricing(
+        "projects/315513887778-prod/locations/global/publishers/google/models/gemini-4-neon-xhigh",
+        DEFAULT_MODEL_PRICING,
+    )
+    assert pricing_neon_endpoint.display_name == "Gemini 4 Neon (Low / Med / High / XHigh)"
+
+    # Gemini Pro Orchestrator (must match before gemini-3-pro)
+    pricing_orchestrator = match_model_pricing("gemini-pro-orchestrator", DEFAULT_MODEL_PRICING)
+    assert pricing_orchestrator.display_name == "Gemini Pro Orchestrator (Carbon + Hydrogen)"
+
+    # Anthropic Claude Haiku 4.5
+    pricing_haiku = match_model_pricing("claude-haiku-4-5@20251001", DEFAULT_MODEL_PRICING)
+    assert pricing_haiku.display_name == "Anthropic Claude Haiku 4.5"
 
 
 def test_calculate_blended_rate_new_models():
@@ -178,22 +198,41 @@ def test_calculate_blended_rate_new_models():
     opus_rate = calculate_blended_rate_per_million(DEFAULT_MODEL_PRICING["claude-opus-5-5"])
     assert round(opus_rate, 4) == 6.8200
 
+    # gemini-4-neon: 0.70 * 3.00 + 0.20 * 15.00 + 0.10 * 0.15 = 2.10 + 3.00 + 0.015 = 5.1150
+    neon_rate = calculate_blended_rate_per_million(DEFAULT_MODEL_PRICING["gemini-4-neon"])
+    assert round(neon_rate, 4) == 5.1150
+
+    # gemini-pro-orchestrator: 0.70 * 1.75 + 0.20 * 8.75 + 0.10 * 0.0875 = 1.225 + 1.75 + 0.00875 = 2.98375
+    orchestrator_rate = calculate_blended_rate_per_million(DEFAULT_MODEL_PRICING["gemini-pro-orchestrator"])
+    assert round(orchestrator_rate, 5) == 2.98375
+
+    # claude-haiku-4-5: 0.75 * 1.00 + 0.20 * 5.00 + 0.05 * 0.10 = 0.75 + 1.00 + 0.005 = 1.7550
+    haiku_rate = calculate_blended_rate_per_million(DEFAULT_MODEL_PRICING["claude-haiku-4-5"])
+    assert round(haiku_rate, 4) == 1.7550
+
+    # gemini-3.7-flash & gemini-3.8-flash: 0.80 * 0.075 + 0.15 * 0.30 + 0.05 * 0.01875 = 0.1059375
+    flash_37_rate = calculate_blended_rate_per_million(DEFAULT_MODEL_PRICING["gemini-3.7-flash"])
+    flash_38_rate = calculate_blended_rate_per_million(DEFAULT_MODEL_PRICING["gemini-3.8-flash"])
+    assert round(flash_37_rate, 7) == 0.1059375
+    assert round(flash_38_rate, 7) == 0.1059375
+
     # claude-sonnet-5-5: 0.70 * 2.00 + 0.20 * 10.00 + 0.10 * 0.20 = 1.40 + 2.00 + 0.02 = 3.4200
     sonnet_rate = calculate_blended_rate_per_million(DEFAULT_MODEL_PRICING["claude-sonnet-5-5"])
     assert round(sonnet_rate, 4) == 3.4200
 
 
-def test_deprecated_gemini_2_5_models_removed():
-    """Verify deprecated Gemini 2.5 Pro/Flash are absent from DEFAULT_MODEL_PRICING and fall back."""
-    for key in ("gemini-2.5-pro", "gemini-2.5-flash"):
-        assert key in DEPRECATED_MODEL_KEYS
+def test_deprecated_models_removed():
+    """Verify deprecated Gemini 2.5 and 3.5/3.6 Flash models are absent from DEFAULT_MODEL_PRICING and fall back."""
+    expected_deprecated = {"gemini-2.5-pro", "gemini-2.5-flash", "gemini-3.5-flash", "gemini-3.6-flash"}
+    assert DEPRECATED_MODEL_KEYS == expected_deprecated
+    for key in expected_deprecated:
         assert key not in DEFAULT_MODEL_PRICING
         fallback = match_model_pricing(key, DEFAULT_MODEL_PRICING)
         assert fallback.display_name == "Default Model Fallback"
 
 
 def test_firestore_config_prunes_deprecated_models():
-    """Verify FirestoreDatabase.get_config() and update_config() strip deprecated model keys."""
+    """Verify FirestoreDatabase.get_config() and update_config() strip deprecated keys and merge new defaults."""
     mock_doc = MagicMock()
     mock_doc.exists = True
     mock_doc.to_dict.return_value = {
@@ -219,6 +258,26 @@ def test_firestore_config_prunes_deprecated_models():
                 "estimated_output_ratio": 0.15,
                 "estimated_cached_ratio": 0.05,
             },
+            "gemini-3.5-flash": {
+                "display_name": "Gemini 3.5 Flash",
+                "log_pattern": "%3.5%flash%",
+                "input_price_per_million": 0.15,
+                "output_price_per_million": 0.60,
+                "cached_price_per_million": 0.0375,
+                "estimated_input_ratio": 0.75,
+                "estimated_output_ratio": 0.20,
+                "estimated_cached_ratio": 0.05,
+            },
+            "gemini-3.6-flash": {
+                "display_name": "Gemini 3.6 / 3.7 Flash",
+                "log_pattern": "%3.6%flash%",
+                "input_price_per_million": 0.075,
+                "output_price_per_million": 0.30,
+                "cached_price_per_million": 0.01875,
+                "estimated_input_ratio": 0.80,
+                "estimated_output_ratio": 0.15,
+                "estimated_cached_ratio": 0.05,
+            },
             "gemini-4-argon": DEFAULT_MODEL_PRICING["gemini-4-argon"].model_dump(),
         },
     }
@@ -232,22 +291,35 @@ def test_firestore_config_prunes_deprecated_models():
         db = FirestoreDatabase(project_id="test-project")
         cfg = db.get_config()
 
-        assert "gemini-2.5-pro" not in cfg.models
-        assert "gemini-2.5-flash" not in cfg.models
-        assert "gemini-4-argon" in cfg.models
-        assert "gemini-4-carbon" in cfg.models
-        assert "gemini-4-hydrogen" in cfg.models
+        for dep_key in DEPRECATED_MODEL_KEYS:
+            assert dep_key not in cfg.models
+        for expected_key in (
+            "gemini-4-neon",
+            "gemini-4-carbon",
+            "gemini-4-argon",
+            "gemini-pro-orchestrator",
+            "gemini-4-hydrogen",
+            "claude-haiku-4-5",
+            "gemini-3.7-flash",
+            "gemini-3.8-flash",
+        ):
+            assert expected_key in cfg.models
+
+        # get_config() should persist pruned/merged config back to Firestore automatically
+        assert mock_doc_ref.set.call_count == 1
+        get_payload = mock_doc_ref.set.call_args.args[0]
+        for dep_key in DEPRECATED_MODEL_KEYS:
+            assert get_payload["models"][dep_key] is firestore.DELETE_FIELD
 
         # Even if caller passes a config containing deprecated keys, update_config strips & deletes them
         dirty_cfg = AppConfig()
-        dirty_cfg.models["gemini-2.5-pro"] = DEFAULT_MODEL_PRICING["default_fallback"]
-        dirty_cfg.models["gemini-2.5-flash"] = DEFAULT_MODEL_PRICING["default_fallback"]
+        for dep_key in DEPRECATED_MODEL_KEYS:
+            dirty_cfg.models[dep_key] = DEFAULT_MODEL_PRICING["default_fallback"]
         saved = db.update_config(dirty_cfg)
 
-        assert "gemini-2.5-pro" not in saved.models
-        assert "gemini-2.5-flash" not in saved.models
-        set_call_args = mock_doc_ref.set.call_args
-        payload = set_call_args.args[0]
-        assert payload["models"]["gemini-2.5-pro"] is firestore.DELETE_FIELD
-        assert payload["models"]["gemini-2.5-flash"] is firestore.DELETE_FIELD
+        for dep_key in DEPRECATED_MODEL_KEYS:
+            assert dep_key not in saved.models
+        payload = mock_doc_ref.set.call_args.args[0]
+        for dep_key in DEPRECATED_MODEL_KEYS:
+            assert payload["models"][dep_key] is firestore.DELETE_FIELD
 

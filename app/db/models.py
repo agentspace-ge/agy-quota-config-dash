@@ -43,16 +43,21 @@ class ModelPricing(BaseModel):
     estimated_cached_ratio: float
 
 
-DEPRECATED_MODEL_KEYS: set[str] = {"gemini-2.5-pro", "gemini-2.5-flash"}
+DEPRECATED_MODEL_KEYS: set[str] = {
+    "gemini-2.5-pro",
+    "gemini-2.5-flash",
+    "gemini-3.5-flash",
+    "gemini-3.6-flash",
+}
 
 
 DEFAULT_MODEL_PRICING: dict[str, ModelPricing] = {
-    "gemini-4-argon": ModelPricing(
-        display_name="Gemini 4 Argon (High / Medium / Low)",
-        log_pattern="%4%argon%",
-        input_price_per_million=2.00,
-        output_price_per_million=10.00,
-        cached_price_per_million=0.10,
+    "gemini-4-neon": ModelPricing(
+        display_name="Gemini 4 Neon (Low / Med / High / XHigh)",
+        log_pattern="%4%neon%",
+        input_price_per_million=3.00,
+        output_price_per_million=15.00,
+        cached_price_per_million=0.15,
         estimated_input_ratio=0.70,
         estimated_output_ratio=0.20,
         estimated_cached_ratio=0.10,
@@ -63,6 +68,26 @@ DEFAULT_MODEL_PRICING: dict[str, ModelPricing] = {
         input_price_per_million=2.00,
         output_price_per_million=10.00,
         cached_price_per_million=0.10,
+        estimated_input_ratio=0.70,
+        estimated_output_ratio=0.20,
+        estimated_cached_ratio=0.10,
+    ),
+    "gemini-4-argon": ModelPricing(
+        display_name="Gemini 4 Argon (High / Medium / Low)",
+        log_pattern="%4%argon%",
+        input_price_per_million=2.00,
+        output_price_per_million=10.00,
+        cached_price_per_million=0.10,
+        estimated_input_ratio=0.70,
+        estimated_output_ratio=0.20,
+        estimated_cached_ratio=0.10,
+    ),
+    "gemini-pro-orchestrator": ModelPricing(
+        display_name="Gemini Pro Orchestrator (Carbon + Hydrogen)",
+        log_pattern="%pro%orchestrator%",
+        input_price_per_million=1.75,
+        output_price_per_million=8.75,
+        cached_price_per_million=0.0875,
         estimated_input_ratio=0.70,
         estimated_output_ratio=0.20,
         estimated_cached_ratio=0.10,
@@ -97,8 +122,18 @@ DEFAULT_MODEL_PRICING: dict[str, ModelPricing] = {
         estimated_output_ratio=0.20,
         estimated_cached_ratio=0.10,
     ),
+    "claude-haiku-4-5": ModelPricing(
+        display_name="Anthropic Claude Haiku 4.5",
+        log_pattern="%claude%haiku%",
+        input_price_per_million=1.00,
+        output_price_per_million=5.00,
+        cached_price_per_million=0.10,
+        estimated_input_ratio=0.75,
+        estimated_output_ratio=0.20,
+        estimated_cached_ratio=0.05,
+    ),
     "gemini-3-pro": ModelPricing(
-        display_name="Gemini 3.1 Pro / 3.0 Pro",
+        display_name="Gemini 3.1 Pro",
         log_pattern="%3%pro%",
         input_price_per_million=1.25,
         output_price_per_million=5.00,
@@ -106,16 +141,6 @@ DEFAULT_MODEL_PRICING: dict[str, ModelPricing] = {
         estimated_input_ratio=0.70,
         estimated_output_ratio=0.20,
         estimated_cached_ratio=0.10,
-    ),
-    "gemini-3.5-flash": ModelPricing(
-        display_name="Gemini 3.5 Flash",
-        log_pattern="%3.5%flash%",
-        input_price_per_million=0.15,
-        output_price_per_million=0.60,
-        cached_price_per_million=0.0375,
-        estimated_input_ratio=0.75,
-        estimated_output_ratio=0.20,
-        estimated_cached_ratio=0.05,
     ),
     "gemini-3.8-flash": ModelPricing(
         display_name="Gemini 3.8 Flash",
@@ -127,9 +152,9 @@ DEFAULT_MODEL_PRICING: dict[str, ModelPricing] = {
         estimated_output_ratio=0.15,
         estimated_cached_ratio=0.05,
     ),
-    "gemini-3.6-flash": ModelPricing(
-        display_name="Gemini 3.6 / 3.7 Flash",
-        log_pattern="%3.6%flash%",
+    "gemini-3.7-flash": ModelPricing(
+        display_name="Gemini 3.7 Flash",
+        log_pattern="%3.7%flash%",
         input_price_per_million=0.075,
         output_price_per_million=0.30,
         cached_price_per_million=0.01875,

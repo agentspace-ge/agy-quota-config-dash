@@ -27,12 +27,12 @@ describe('Developer Self-Service & Quota Requests Components', () => {
       overage_buffer_usd: 10.0,
       spend_breakdown: { input_spend_usd: 25.0, output_spend_usd: 15.0, cached_spend_usd: 2.5 },
       tokens_by_model: {
-        'gemini-1.5-pro': 10000000,
-        'gemini-1.5-flash': 5000000,
+        'gemini-4-carbon': 10000000,
+        'gemini-3.8-flash': 5000000,
       },
       spend_by_model: {
-        'gemini-1.5-pro': 35.0,
-        'gemini-1.5-flash': 7.5,
+        'gemini-4-carbon': 35.0,
+        'gemini-3.8-flash': 7.5,
       },
       credit_utilization_percentage: 85.0,
       last_active: '2026-10-12T12:00:00Z',
@@ -213,6 +213,45 @@ describe('Developer Self-Service & Quota Requests Components', () => {
       expect(screen.getByText(/Cooldown Active: Previous request declined/i)).toBeInTheDocument();
       expect(screen.getByText(/Capacity full this week/i)).toBeInTheDocument();
       expect(screen.getByRole('button', { name: /Cooldown Active/i })).toBeDisabled();
+    });
+
+    it('classifies gemini-4-neon and gemini-pro-orchestrator as Frontier and claude-haiku-4-5 as Lightweight', () => {
+      const authWithLatestModels: AuthMeResponse = {
+        ...mockAuthMe,
+        user: {
+          ...mockUser,
+          current_week: {
+            ...mockUser.current_week,
+            gross_spend_usd: 25.0,
+            tokens_by_model: {
+              'gemini-4-neon': 2000000,
+              'gemini-pro-orchestrator': 3000000,
+              'claude-haiku-4-5': 2000000,
+              'gemini-3.8-flash': 10000000,
+            },
+            spend_by_model: {
+              'gemini-4-neon': 10.0,
+              'gemini-pro-orchestrator': 10.0,
+              'claude-haiku-4-5': 3.5,
+              'gemini-3.8-flash': 1.5,
+            },
+          },
+        },
+      };
+
+      render(
+        <SelfServiceCard
+          authMe={authWithLatestModels}
+          onOpenRequestModal={vi.fn()}
+          onCancelRequest={vi.fn()}
+        />
+      );
+
+      // Frontier: $10 (neon) + $10 (orchestrator) = $20.00 (80.0%), Lightweight: $3.50 (haiku) + $1.50 (3.8-flash) = $5.00 (20.0%)
+      expect(screen.getByText('$20.00')).toBeInTheDocument();
+      expect(screen.getByText('80.0%')).toBeInTheDocument();
+      expect(screen.getByText('$5.00')).toBeInTheDocument();
+      expect(screen.getByText('20.0%')).toBeInTheDocument();
     });
   });
 

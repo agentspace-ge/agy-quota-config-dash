@@ -580,7 +580,7 @@ For architectures requiring access from private VPC networks or hybrid interconn
 
 ## Optional Add-On: Antigravity Quota Concierge (Gemini Enterprise ADK Multi-Agent)
 
-An optional, self-contained **Google Agent Development Kit (ADK)** multi-agent package (`antigravity_quota_concierge`) is available under [`concierge-agent/`](concierge-agent/README.md) for organizations deploying a conversational self-service assistant inside **Gemini Enterprise** (powered by `gemini-3.5-flash` on **Vertex AI Agent Engine**).
+An optional, self-contained **Google Agent Development Kit (ADK)** multi-agent package (`antigravity_quota_concierge`) is available under [`concierge-agent/`](concierge-agent/README.md) for organizations deploying a conversational self-service assistant inside **Gemini Enterprise** (powered by `gemini-3.8-flash` on **Vertex AI Agent Engine**).
 
 - **Isolated & Optional by Default:** The root `Dockerfile` and `pyproject.toml` have zero ADK dependencies, and Terraform sets `enable_concierge_agent = false` by default.
 - **Capabilities:** Diagnoses why an employee's Antigravity access is paused (`GET /api/auth/me`), provides Pro-vs-Flash model efficiency coaching, checks weekly reset countdowns and group tiers, and delegates quota increase submissions (`POST /api/quota-requests`) and request tracking to the `quota_request_agent` sub-agent.

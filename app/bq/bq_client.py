@@ -31,7 +31,7 @@ class BigQueryUsageClient:
           SELECT
             timestamp,
             REPLACE(labels.user_id, 'user:', '') AS user_email,
-            COALESCE(labels.model, 'gemini-3.6-flash') AS model_name,
+            COALESCE(labels.model, 'gemini-3.8-flash') AS model_name,
             COALESCE(
               SAFE_CAST(jsonpayload_v1_inferenceresponselog.metadata.totalTokenCount AS INT64),
               SAFE_CAST(jsonpayload_v1_inferenceresponselog.metadata.totaltokencount AS INT64),

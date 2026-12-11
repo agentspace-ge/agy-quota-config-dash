@@ -52,19 +52,27 @@ class FirestoreDatabase:
                 # Parse models dict, pruning deprecated model keys
                 models_data = data.get("models", {})
                 models = {}
+                pruned_deprecated = False
                 for k, v in models_data.items():
                     if k in DEPRECATED_MODEL_KEYS:
+                        pruned_deprecated = True
                         continue
                     models[k] = ModelPricing(**v)
+                new_defaults_merged = False
                 if not models:
                     models = dict(DEFAULT_MODEL_PRICING)
+                    new_defaults_merged = True
                 else:
-                    # Auto-merge any newly defined default models (e.g. gemini-3.8-flash)
+                    # Auto-merge any newly defined default models (e.g. gemini-4-neon, gemini-3.8-flash)
                     for def_k, def_v in DEFAULT_MODEL_PRICING.items():
                         if def_k not in models:
                             models[def_k] = def_v
+                            new_defaults_merged = True
                 data["models"] = models
-                return AppConfig(**data)
+                config = AppConfig(**data)
+                if pruned_deprecated or new_defaults_merged:
+                    self.update_config(config)
+                return config
             else:
                 # Initialize default config doc
                 default_config = AppConfig()

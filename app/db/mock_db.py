@@ -92,7 +92,7 @@ class MockDatabase:
         )
 
         # 1. Alice - Active heavy user under quota
-        alice_tokens = {"gemini-3-pro": 2500000, "gemini-3.6-flash": 1500000}
+        alice_tokens = {"gemini-3-pro": 2500000, "gemini-3.8-flash": 1500000}
         self._users["alice.chen@example.com"] = User(
             email="alice.chen@example.com",
             group_id="developers",
@@ -117,7 +117,7 @@ class MockDatabase:
                     cached_spend_usd=0.30,
                 ),
                 tokens_by_model=alice_tokens,
-                spend_by_model={"gemini-3-pro": 5.75, "gemini-3.6-flash": 0.40},
+                spend_by_model={"gemini-3-pro": 5.75, "gemini-3.8-flash": 0.40},
                 credit_utilization_percentage=24.6,
                 last_active=now - timedelta(minutes=15),
             ),
@@ -261,7 +261,7 @@ class MockDatabase:
         )
 
         # 6. Infrasec - Auto Disabled Breached Quota (Audit & Compliance Team)
-        infrasec_tokens = {"gemini-3-pro": 18000000, "gemini-3.6-flash": 4000000}
+        infrasec_tokens = {"gemini-3-pro": 18000000, "gemini-3.8-flash": 4000000}
         self._users["infrasec@example.com"] = User(
             email="infrasec@example.com",
             group_id="developers",
@@ -287,7 +287,7 @@ class MockDatabase:
                     cached_spend_usd=1.80,
                 ),
                 tokens_by_model=infrasec_tokens,
-                spend_by_model={"gemini-3-pro": 48.00, "gemini-3.6-flash": 2.40},
+                spend_by_model={"gemini-3-pro": 48.00, "gemini-3.8-flash": 2.40},
                 credit_utilization_percentage=100.8,
                 last_active=now - timedelta(minutes=20),
             ),

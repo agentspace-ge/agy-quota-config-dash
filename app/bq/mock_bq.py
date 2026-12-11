@@ -42,7 +42,7 @@ class MockBigQueryUsageClient:
             ),
             UserUsageRecord(
                 user_email="alice.chen@example.com",
-                model_name="gemini-3.6-flash",
+                model_name="gemini-3.8-flash",
                 request_count=120,
                 token_count=1500000,
                 last_active=now - timedelta(minutes=15),
@@ -91,7 +91,7 @@ class MockBigQueryUsageClient:
             ),
             UserUsageRecord(
                 user_email="infrasec@example.com",
-                model_name="gemini-3.6-flash",
+                model_name="gemini-3.8-flash",
                 request_count=250,
                 token_count=8200000,
                 last_active=now - timedelta(minutes=20),

@@ -331,14 +331,14 @@ def test_evaluator_no_reset_when_pool_window_has_not_advanced(mock_db, mock_bq, 
     from app.db.models import CreditPoolStats
     from datetime import UTC, datetime, timedelta
 
-    t0 = datetime(2026, 10, 11, 13, 6, 56, tzinfo=UTC)
+    t0 = (datetime.now(UTC) - timedelta(days=2)).replace(microsecond=0)
 
     # User in cycle t0
     user = User(
         email="same.cycle@example.com",
         status=UserStatus.ACTIVE,
         current_week=CurrentWeekUsage(
-            week_id="2026-W41",
+            week_id=t0.strftime("%G-W%V"),
             window_start_utc=t0,
             total_tokens=1000000,
             gross_spend_usd=5.00,

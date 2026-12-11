@@ -335,12 +335,12 @@ To eliminate manual directory setup, group creation and permission delegation ar
 ```json
 {
   "models": {
-    "gemini-4-argon": {
-      "display_name": "Gemini 4 Argon (High / Medium / Low)",
-      "log_pattern": "%4%argon%",
-      "input_price_per_million": 2.00,
-      "output_price_per_million": 10.00,
-      "cached_price_per_million": 0.10,
+    "gemini-4-neon": {
+      "display_name": "Gemini 4 Neon (Low / Med / High / XHigh)",
+      "log_pattern": "%4%neon%",
+      "input_price_per_million": 3.00,
+      "output_price_per_million": 15.00,
+      "cached_price_per_million": 0.15,
       "estimated_input_ratio": 0.70,
       "estimated_output_ratio": 0.20,
       "estimated_cached_ratio": 0.10
@@ -351,6 +351,26 @@ To eliminate manual directory setup, group creation and permission delegation ar
       "input_price_per_million": 2.00,
       "output_price_per_million": 10.00,
       "cached_price_per_million": 0.10,
+      "estimated_input_ratio": 0.70,
+      "estimated_output_ratio": 0.20,
+      "estimated_cached_ratio": 0.10
+    },
+    "gemini-4-argon": {
+      "display_name": "Gemini 4 Argon (High / Medium / Low)",
+      "log_pattern": "%4%argon%",
+      "input_price_per_million": 2.00,
+      "output_price_per_million": 10.00,
+      "cached_price_per_million": 0.10,
+      "estimated_input_ratio": 0.70,
+      "estimated_output_ratio": 0.20,
+      "estimated_cached_ratio": 0.10
+    },
+    "gemini-pro-orchestrator": {
+      "display_name": "Gemini Pro Orchestrator (Carbon + Hydrogen)",
+      "log_pattern": "%pro%orchestrator%",
+      "input_price_per_million": 1.75,
+      "output_price_per_million": 8.75,
+      "cached_price_per_million": 0.0875,
       "estimated_input_ratio": 0.70,
       "estimated_output_ratio": 0.20,
       "estimated_cached_ratio": 0.10
@@ -385,8 +405,18 @@ To eliminate manual directory setup, group creation and permission delegation ar
       "estimated_output_ratio": 0.20,
       "estimated_cached_ratio": 0.10
     },
+    "claude-haiku-4-5": {
+      "display_name": "Anthropic Claude Haiku 4.5",
+      "log_pattern": "%claude%haiku%",
+      "input_price_per_million": 1.00,
+      "output_price_per_million": 5.00,
+      "cached_price_per_million": 0.10,
+      "estimated_input_ratio": 0.75,
+      "estimated_output_ratio": 0.20,
+      "estimated_cached_ratio": 0.05
+    },
     "gemini-3-pro": {
-      "display_name": "Gemini 3.1 Pro / 3.0 Pro",
+      "display_name": "Gemini 3.1 Pro",
       "log_pattern": "%3%pro%",
       "input_price_per_million": 1.25,
       "output_price_per_million": 5.00,
@@ -395,18 +425,8 @@ To eliminate manual directory setup, group creation and permission delegation ar
       "estimated_output_ratio": 0.20,
       "estimated_cached_ratio": 0.10
     },
-    "gemini-3.5-flash": {
-      "display_name": "Gemini 3.5 Flash",
-      "log_pattern": "%3.5%flash%",
-      "input_price_per_million": 0.15,
-      "output_price_per_million": 0.60,
-      "cached_price_per_million": 0.0375,
-      "estimated_input_ratio": 0.75,
-      "estimated_output_ratio": 0.20,
-      "estimated_cached_ratio": 0.05
-    },
     "gemini-3.8-flash": {
-      "display_name": "Gemini 3.8 Flash (Antigravity Default)",
+      "display_name": "Gemini 3.8 Flash",
       "log_pattern": "%3.8%flash%",
       "input_price_per_million": 0.075,
       "output_price_per_million": 0.30,
@@ -415,9 +435,9 @@ To eliminate manual directory setup, group creation and permission delegation ar
       "estimated_output_ratio": 0.15,
       "estimated_cached_ratio": 0.05
     },
-    "gemini-3.6-flash": {
-      "display_name": "Gemini 3.6 / 3.7 Flash",
-      "log_pattern": "%3.6%flash%",
+    "gemini-3.7-flash": {
+      "display_name": "Gemini 3.7 Flash",
+      "log_pattern": "%3.7%flash%",
       "input_price_per_million": 0.075,
       "output_price_per_million": 0.30,
       "cached_price_per_million": 0.01875,
@@ -641,7 +661,7 @@ erDiagram
     },
     "tokens_by_model": {
       "gemini-3-pro": 2500000,
-      "gemini-3.6-flash": 950000
+      "gemini-3.8-flash": 950000
     },
     "credit_utilization_percentage": 74.25,
     "last_active": "2026-08-27T11:42:10Z"
@@ -846,7 +866,7 @@ To satisfy enterprise FinOps compliance and SIEM ingestion, all state changes ar
 
 The portal is actively running with:
 1. **Live Inference Log Ingestion**: Ingesting daily sharded telemetry from `businessaicode.googleapis.com` via a consolidated BigQuery view.
-2. **Dynamic Pricing Calibration**: Supporting current Gemini and Anthropic models including `gemini-4-argon`, `gemini-4-carbon`, `gemini-4-hydrogen`, `claude-opus-5-5`, `claude-sonnet-5-5`, `gemini-3.8-flash`, `gemini-3.1-pro-preview`, and `gemini-3.5-flash-lite`.
+2. **Dynamic Pricing Calibration**: Supporting current Gemini and Anthropic models including `gemini-4-neon`, `gemini-4-carbon`, `gemini-4-argon`, `gemini-pro-orchestrator`, `gemini-4-hydrogen`, `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-4-5`, `gemini-3.1-pro-preview`, `gemini-3.8-flash`, and `gemini-3.7-flash`.
 3. **Automated Directory Governance**: Cloud Identity IAM gatekeeper groups (`antigravity-active@` / `antigravity-throttled@`) fully provisioned and managed via Terraform.
 4. **Quota Management Groups**: 3-tier policy hierarchy (`User Custom Quota > Group Quota > Global Default`) with pre-seeded "Developers" ($50/wk) and "Business Users" ($10/wk) groups, group exemption cascading, and full CRUD REST APIs.
 5. **Three-Tab Responsive Governance UI**: Dedicated "Users", "Groups", and "Quota Increase Requests" tabs with client-side table pagination and pending request badges.
@@ -925,7 +945,7 @@ flowchart TD
    - Gross Spend This Week ($) and Credit Progress Bar (green `<75%`, yellow `75–99%`, red `≥100%`).
    - Countdown to Auto-Reset (days, hours, minutes) synchronized with Google Cloud Monitoring.
 3. **Model Breakdown & Efficiency Insights**:
-   - Collapsible panel displaying token and spend distribution by model (`gemini-3-pro`, `gemini-3.6-flash`, etc.).
+   - Collapsible panel displaying token and spend distribution by model (`gemini-3-pro`, `gemini-3.8-flash`, etc.).
    - Model Efficiency Insight tip: *"Pro reasoning models accounted for XX% of spend. Switching to Flash models for routine code edits yields up to 4x higher token efficiency."*
 4. **Dynamic Action Banner**:
    - **Pending Request**: Displays amber banner `⏳ Quota Increase Pending: Requested $XX.XX/wk · Awaiting Admin Review` alongside a self-service **`[ Cancel Request ]`** button to withdraw.
